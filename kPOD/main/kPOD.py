@@ -14,7 +14,7 @@ from ..utils.utils import (
     __move_centroids
 )
 
-def k_pod(data, n_clusters,max_iter=300,tol=0):
+def k_pod(data, n_clusters,max_iter=300,tol=0, random_state=None):
     """ Compute cluster centers and predict cluster index for sample containing missing data.
 
     Parameters
@@ -31,6 +31,11 @@ def k_pod(data, n_clusters,max_iter=300,tol=0):
     tol: float
         Tolerance level for movement in cluster centroids, default 0.
 
+    random_state: int, RandomState instance or None, default=None
+        Determines random number generation for centroid initialization.
+        Use an int to make the randomness deterministic.
+        See Glossary for more details.
+
     Returns 
     -------
     labels: ndarray of shape (N,)
@@ -39,6 +44,12 @@ def k_pod(data, n_clusters,max_iter=300,tol=0):
     """
     # convert data to numpy array
     data = np.array(data)
+    
+    # create random number generator for reproducible results
+    if random_state is not None:
+        rng = np.random.default_rng(random_state)
+    else:
+        rng = None
     
     # assign initial variables
     N = data.shape[0]
@@ -79,7 +90,7 @@ def k_pod(data, n_clusters,max_iter=300,tol=0):
             filled_data = np.array(data_frame.fillna(nanmean(data)))
 
             # initialize cluster centers so other methods work properly
-            cluster_centers = __initialize(filled_data, K)
+            cluster_centers = __initialize(filled_data, K, rng)
         
         """
         STEP 2: K-Means Iteration

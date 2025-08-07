@@ -24,7 +24,7 @@ def __euclidean_distance(point_1, point_2):
     """
     return np.sum((point_1 - point_2)**2)
 
-def __initialize(data, n_clusters):
+def __initialize(data, n_clusters, rng=None):
     """ Initialize cluster centers using k-means++ algorithm.
 
     Parameters
@@ -34,6 +34,10 @@ def __initialize(data, n_clusters):
 
     n_clusters: int
         The number of cluster centers to initialize.
+
+    rng: numpy.random.Generator, optional
+        Random number generator for reproducible initialization.
+        If None, uses the global numpy random state.
 
     Returns 
     -------
@@ -46,7 +50,10 @@ def __initialize(data, n_clusters):
 
     # initialize the centroids list and add a randomly selected data point to the list
     centroids = []
-    centroids.append(data[np.random.randint(N), :])
+    if rng is None:
+        centroids.append(data[np.random.randint(N), :])
+    else:
+        centroids.append(data[rng.integers(0, N), :])
 
     # compute remaining k - 1 centroids
     for cluster in range(n_clusters - 1):
